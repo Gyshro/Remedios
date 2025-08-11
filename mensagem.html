@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laudo</title>
+    <style>
+        body {
+            font-family: 'Courier New', monospace;
+            background-color: #fdfdfd;
+            padding: 30px;
+            line-height: 1.5;
+            margin: 0;
+        }
+
+        .container {
+            display: flex;
+            align-items: flex-start;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .header {
+            flex: 1;
+            font-size: 1.2rem;
+            white-space: pre-line;
+            word-wrap: break-word;
+        }
+
+        img {
+            width: 120px;
+            height: auto;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            flex-shrink: 0;
+        }
+
+        .carinho {
+            margin-top: 20px;
+            font-style: italic;
+            font-size: 1.1rem;
+            white-space: pre-line;
+        }
+
+        /* Tela inicial */
+        #startScreen {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            flex-direction: column;
+            text-align: center;
+            background-color: #fdfdfd;
+        }
+
+        #startScreen button {
+            padding: 12px 24px;
+            font-size: 1.1rem;
+            background-color: #007BFF;
+            border: none;
+            border-radius: 6px;
+            color: white;
+            cursor: pointer;
+        }
+
+        #startScreen button:hover {
+            background-color: #0056b3;
+        }
+
+        /* Esconde a tela do laudo até começar */
+        #laudoScreen {
+            display: none;
+        }
+
+        /* Responsivo para iPhone e celulares */
+        @media (max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+
+            .container {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+            }
+
+            img {
+                width: 100px;
+            }
+
+            .header {
+                font-size: 1rem;
+            }
+
+            .carinho {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Tela inicial com botão -->
+    <div id="startScreen">
+        <h2>Bem-vinda</h2>
+        <button id="verBtn">Ver</button>
+    </div>
+
+    <!-- Tela do laudo -->
+    <div id="laudoScreen">
+        <div class="container">
+            <div class="header" id="header"></div>
+            <img src="viva.png" alt="Imagem do Laudo">
+        </div>
+
+        <div class="carinho" id="carinho"></div>
+    </div>
+
+    <!-- Música -->
+    <audio id="musica" src="musiquinea.mp3"></audio>
+
+    <script>
+        const headerText = 
+`--------------------------------------------------
+Laudo Médico 
+Paciente: [Cereja Pereira Dos Santos]
+Data: ${new Date().toLocaleDateString()}
+--------------------------------------------------`;
+
+        const carinhoText = 
+`Conclusão: 
+O exame constou que a paciente possui níveis elevadissimos de um êxtase no seu existir, como se cada hidrocarboneto nas pílulas de remédio pra ela não fossem o suficiente pra curá la. Na verdade, é como se fosse cada molécula, cada átomo, conspirasse para manter nela um brilho próprio que nenhum remédio consegue reproduzir. Na verdade, é como se fosse uma energia vital tão única que, mesmo nos dias mais cansados e nas horas mais cinzentas, ainda pulsa, silenciosa, lembrando que há beleza em continuar. Na verdade, talvez não exista diagnóstico capaz de traduzir o que acontece quando você respira, pois é como se o ar ao seu redor aprendesse um novo significado só por passar por você, e se tornasse mais leve, mais vivo e mais necessário. Não é uma questão de ciência, é quase alquimia, o jeito como sua existência transborda pelas frestas e colore aquilo que para outros seria apenas cinza. Você é como aquela fagulha escondida que insiste em acender lareiras no meio do inverno, mesmo quando tudo à volta tenta apagar e você acorde até ''pancuca'' como você diz... ( fofa )
+
+E é nesse contraste que reside o feitiço que me mantém, porque perder me em você não é perturbador, é uma viagem da qual eu gostaria de fazer de novo e de novo se eu pudesse. Se o destino ousou me lançar nesse labirinto de fios doces e caos belo, aceito sem hesitar pois não há perdição mais digna de ser vivida do que aquela que atende pelo seu nome e pelas suas mínimas características que são contagiantes. Como se ficar perto de você fosse uma virose mas não letal, um tipo de contagio que faz querer ver mais um pouco a cada dia, mesmo no seu pior estado e no seu pior momento... mesmo debrulhada. E como uma vez eu já te disse, você merece o mundo inteiro. Merece ser curada de ficar triste, má como uma flor se desabrochando em tempestades tão grandes, sendo que o seu lugar é no sol brilhando como não. Até porque o seu semblante todo é de uma ficção, mas escolheu existir ao invés de ser do campo das ideias, e agora o teu existir é como uma arte tão bela quanto as de aquarela que você já me mostrou como quando era pequena, com seu sonho de ser uma exímia pintora caprichosa.
+
+Eu vou estar aqui do outro lado torcendo pra que você melhore e a gente junto vai dar um jeito nisso, você não vai ficar sozinha sentindo tudo isso. Porque, mesmo que pareça que ninguém tá vendo… eu tô vendo sim. E tô sentindo junto também, porque eu me importo. Não por obrigação, mas por querer mesmo estar aqui e é como se o seu bem estar fosse uma parte do meu também.... e tá tudo bem, não é culpa sua e não é nenhuma fraqueza. Você me faz querer sempre ter esse senso de lhe ajudar, de acolher e de sempre lembrar que você é tudo e mais um pouco de melhor. E em outras vidas… eu tenho certeza que ainda iria te lembrar disso. Mesmo que os caminhos fossem outros, mesmo que os rostos mudassem, mesmo que os nomes não fossem os mesmos… algo em mim ia saber. Que era você. E que eu precisava estar ali de novo, pra te apoiar de um jeito ou de outro, sem me arrepender.
+
+- Equipe médica do SUS ❤️`;
+
+        let headerIndex = 0;
+        let carinhoIndex = 0;
+
+        function typeHeader() {
+            if (headerIndex < headerText.length) {
+                document.getElementById("header").textContent += headerText.charAt(headerIndex);
+                headerIndex++;
+                setTimeout(typeHeader, 40);
+            } else {
+                setTimeout(typeCarinho, 500);
+            }
+        }
+
+        function typeCarinho() {
+            if (carinhoIndex < carinhoText.length) {
+                document.getElementById("carinho").textContent += carinhoText.charAt(carinhoIndex);
+                carinhoIndex++;
+                setTimeout(typeCarinho, 35);
+            }
+        }
+
+        // Botão para iniciar música e mostrar laudo
+        document.getElementById("verBtn").addEventListener("click", function () {
+            document.getElementById("startScreen").style.display = "none";
+            document.getElementById("laudoScreen").style.display = "block";
+
+            let musica = document.getElementById("musica");
+            musica.play().catch(() => {
+                console.log("Reprodução automática bloqueada, aguarde interação.");
+            });
+
+            typeHeader();
+        });
+    </script>
+
+</body>
+</html>

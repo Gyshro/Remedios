@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Joguinho da Cura</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: #ffeef0;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 500px;
+      text-align: center;
+      padding: 20px;
+      position: relative;
+    }
+
+    #personagem {
+      width: 100%;
+      max-width: 280px;
+      margin: 20px auto;
+      transition: transform 0.3s ease;
+    }
+
+    .itens {
+      display: flex;
+      justify-content: space-around;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 30px;
+    }
+
+    .item {
+      width: 70px;
+      height: 70px;
+      border-radius: 12px;
+      background-color: #fff;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+      position: relative;
+      z-index: 10;
+      cursor: grab;
+    }
+
+    .item img {
+      width: 50px;
+      height: 50px;
+    }
+
+    #mensagem {
+      margin-top: 20px;
+      color: #880e4f;
+      font-size: 1.2em;
+      min-height: 60px;
+      line-height: 1.4em;
+    }
+
+    #avancar {
+      display: none;
+      margin-top: 30px;
+      padding: 12px 24px;
+      background-color: #e91e63;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1.1em;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <img id="personagem" src="morta.png" alt="Personagem Doente">
+
+    <div id="mensagem"></div>
+
+    <div class="itens">
+      <div class="item" data-item="0">
+        <img src="agua.jpg" alt="Item 1">
+      </div>
+      <div class="item" data-item="1">
+        <img src="remedio.png" alt="Item 2">
+      </div>
+      <div class="item" data-item="2">
+        <img src="carinho.gif" alt="Item 3">
+      </div>
+      <div class="item" data-item="3">
+        <img src="sopa.png" alt="Item 4">
+      </div>
+    </div>
+
+    <button id="avancar" onclick="location.href='mensagem.html'">Avançar</button>
+  </div>
+
+  <script>
+    const personagem = document.getElementById('personagem');
+    const mensagem = document.getElementById('mensagem');
+    const avancarBtn = document.getElementById('avancar');
+    const itens = document.querySelectorAll('.item');
+
+    const mensagens = [
+      '💧 Uma águinha pra você tomar! Agora você pode ficar mais hidratada e fresquinha.',
+      '💊 Um remedinho também pra você, que é teimosa e não bebe chá! Vamos cuidar dessa gargantinha.',
+      '🤗 Toma um carinho também! Um abraço bem apertado, cafuné nesses cabelos lindos e muitos “eu te amo”.',
+      '🥣 E não podia faltar uma sopinha de legumes pra você ficar bem quentinha e confortável.'
+    ];
+
+    let usados = [false, false, false, false];
+    let itensUsados = 0;
+
+    function mostrarMensagem(index) {
+      mensagem.textContent = mensagens[index];
+    }
+
+    function finalizarCura() {
+      setTimeout(() => {
+        personagem.src = 'viva.png';
+        mensagem.textContent = 'E agora você está melhor! Mas vamos nos certificar de que está 100%… vamos à sua anamnese ❤️';
+        avancarBtn.style.display = 'inline-block';
+      }, 800);
+    }
+
+    function checkDrop(item, touchX, touchY) {
+      const rectPersonagem = personagem.getBoundingClientRect();
+      if (
+        touchX >= rectPersonagem.left &&
+        touchX <= rectPersonagem.right &&
+        touchY >= rectPersonagem.top &&
+        touchY <= rectPersonagem.bottom
+      ) {
+        const index = parseInt(item.dataset.item);
+        if (!usados[index]) {
+          usados[index] = true;
+          itensUsados++;
+
+          item.style.opacity = 0.3;
+          item.style.pointerEvents = "none";
+
+          mostrarMensagem(index);
+
+          if (itensUsados === 4) {
+            finalizarCura();
+          }
+        }
+      }
+    }
+
+    itens.forEach(item => {
+      let offsetX, offsetY;
+
+      // Toque
+      item.addEventListener('touchstart', e => {
+        const touch = e.touches[0];
+        const rect = item.getBoundingClientRect();
+        offsetX = touch.clientX - rect.left;
+        offsetY = touch.clientY - rect.top;
+        item.style.position = 'absolute';
+        item.style.zIndex = 1000;
+      });
+
+      item.addEventListener('touchmove', e => {
+        const touch = e.touches[0];
+        item.style.left = (touch.clientX - offsetX) + 'px';
+        item.style.top = (touch.clientY - offsetY) + 'px';
+      });
+
+      item.addEventListener('touchend', e => {
+        const touch = e.changedTouches[0];
+        checkDrop(item, touch.clientX, touch.clientY);
+        item.style.position = '';
+        item.style.left = '';
+        item.style.top = '';
+        item.style.zIndex = '';
+      });
+
+      // Mouse (PC)
+      item.setAttribute('draggable', 'true');
+      item.addEventListener('dragstart', e => {
+        e.dataTransfer.setData('item-index', item.dataset.item);
+      });
+    });
+
+    // Drop no PC
+    personagem.addEventListener('dragover', e => e.preventDefault());
+    personagem.addEventListener('drop', e => {
+      const index = e.dataTransfer.getData('item-index');
+      if (!usados[index]) {
+        usados[index] = true;
+        itensUsados++;
+        itens[index].style.opacity = 0.3;
+        itens[index].style.pointerEvents = "none";
+
+        mostrarMensagem(index);
+
+        if (itensUsados === 4) {
+          finalizarCura();
+        }
+      }
+    });
+  </script>
+</body>
+</html>
